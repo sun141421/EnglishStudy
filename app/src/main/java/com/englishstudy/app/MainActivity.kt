@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import com.englishstudy.app.ui.AppNav
 import com.englishstudy.app.ui.theme.EnglishStudyTheme
 
+/** 唯一 Activity:竖屏锁定,承载 Compose 导航(启动画面由主题配置)。 */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

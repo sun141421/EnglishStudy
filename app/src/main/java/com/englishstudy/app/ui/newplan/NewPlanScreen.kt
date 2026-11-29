@@ -43,6 +43,7 @@ import kotlin.math.roundToInt
 
 val LEVELS = listOf("L1 入门", "L2 基础", "L3 进阶", "L4 提高", "L5 拓展")
 
+/** 单词:短语比例选项(界面标签 + 实际比例值)。 */
 data class RatioOption(val label: String, val ratio: Float)
 
 val RATIO_OPTIONS = listOf(

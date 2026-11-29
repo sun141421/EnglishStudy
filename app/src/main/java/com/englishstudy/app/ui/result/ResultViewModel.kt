@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+/** 结果页 ViewModel:加载会话结算结果与词条明细,保存家长调整和备注。 */
 class ResultViewModel(app: App, private val sessionId: Long) : AndroidViewModel(app) {
     private val repo = app.repository
 

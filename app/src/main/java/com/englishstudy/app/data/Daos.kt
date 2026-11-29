@@ -9,6 +9,7 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
+/** 词库表访问:统计、批量导入、按级别查询。 */
 interface WordDao {
     @Query("SELECT COUNT(*) FROM words")
     suspend fun count(): Int
@@ -24,6 +25,7 @@ interface WordDao {
 }
 
 @Dao
+/** 单词进度表访问:错词池、已学词集合、单个词进度的读取与写入。 */
 interface WordProgressDao {
     @Query("SELECT * FROM word_progress WHERE wordId = :wordId")
     suspend fun byId(wordId: Int): WordProgress?
@@ -45,6 +47,7 @@ interface WordProgressDao {
 }
 
 @Dao
+/** 学习计划表访问:活跃计划查询/监听、按 id 查询、新增与更新。 */
 interface PlanDao {
     @Query("SELECT * FROM plans WHERE active = 1 ORDER BY createdAt DESC")
     suspend fun activePlans(): List<Plan>
@@ -66,6 +69,7 @@ interface PlanDao {
 }
 
 @Dao
+/** 会话表访问:按日/按类型查询、已完成记录、学习日期与奖励汇总。 */
 interface SessionDao {
     @Insert
     suspend fun insert(session: Session): Long
@@ -105,6 +109,7 @@ interface SessionDao {
 }
 
 @Dao
+/** 会话词条表访问:自测结果写入,以及词条与词库内容的查询/监听。 */
 interface SessionItemDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<SessionItem>)
@@ -132,6 +137,7 @@ interface SessionItemDao {
 }
 
 @Dao
+/** 请假记录表访问:按日期查询、添加与删除。 */
 interface LeaveDao {
     @Query("SELECT * FROM leave_records")
     suspend fun all(): List<LeaveRecord>

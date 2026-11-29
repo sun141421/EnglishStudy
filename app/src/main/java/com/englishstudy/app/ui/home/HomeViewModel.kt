@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+/** 首页计划卡片:计划本身 + 今天的会话(用于显示未开始/进行中/已完成)。 */
 data class PlanCard(
     val plan: Plan,
     val today: Session?
@@ -22,6 +23,7 @@ data class PlanCard(
     val todayDone get() = today?.status == Session.STATUS_DONE
 }
 
+/** 首页本周概览:本周完成/请假天数、满勤奖、累计奖励、存钱罐与目标名称。 */
 data class HomeStats(
     val weekDoneDays: Int = 0,
     val weekLeaveDays: Int = 0,
@@ -31,12 +33,13 @@ data class HomeStats(
     val goalName: String = ""
 )
 
-/** null = 数据尚未加载,UI 用占位符而不是 0 / 「还没有计划」 */
+/** 首页界面状态:计划卡片与本周统计;null = 数据尚未加载,UI 用占位符而不是 0 /「还没有计划」。 */
 data class HomeUiState(
     val cards: List<PlanCard>? = null,
     val stats: HomeStats? = null
 )
 
+/** 首页 ViewModel:加载计划列表、今日完成状态与本周/累计统计。 */
 class HomeViewModel(app: App) : AndroidViewModel(app) {
     private val repo = app.repository
     private val settingsStore = app.settingsStore

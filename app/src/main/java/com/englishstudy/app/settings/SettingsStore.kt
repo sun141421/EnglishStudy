@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
+/** 存钱罐设置快照:目标大件名称/金额、累计奖励存入比例、周/月检测每词倒计时。 */
 data class JarSettings(
     val goalName: String = "我想要的大件",
     val targetAmount: Float = 300f,
@@ -20,8 +21,10 @@ data class JarSettings(
     val testCountdownSec: Int = 5 // 周/月检测逐词倒计时
 )
 
+/** DataStore 设置存储:读取/保存存钱罐设置(目标、比例)与检测倒计时。 */
 class SettingsStore(private val context: Context) {
 
+    /** DataStore 中各项设置对应的键名。 */
     private object Keys {
         val GOAL_NAME = stringPreferencesKey("goal_name")
         val TARGET_AMOUNT = floatPreferencesKey("target_amount")

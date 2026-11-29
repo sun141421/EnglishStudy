@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** 历史页的单日记录(会话摘要),点击可进入对应结果页。 */
 data class DayRecord(
     val date: String,
     val weekday: String,
@@ -28,6 +29,7 @@ data class DayRecord(
     val sessionId: Long
 )
 
+/** 历史页状态:每日记录、本周/本月小结、检测成绩、满勤奖与连续未学提醒。 */
 data class HistoryUiState(
     val loading: Boolean = true,
     val days: List<DayRecord> = emptyList(),
@@ -41,6 +43,7 @@ data class HistoryUiState(
     val skippedTwoDays: Boolean = false
 )
 
+/** 历史页 ViewModel:汇总已完成会话、周/月检测与请假,并提供请假增删。 */
 class HistoryViewModel(app: App) : AndroidViewModel(app) {
     private val repo = app.repository
 

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+/** 存钱罐页状态:累计奖励、存入设置,以及按比例算出的已存金额与目标进度。 */
 data class JarUiState(
     val loading: Boolean = true,
     val settings: JarSettings = JarSettings(),
@@ -23,6 +24,7 @@ data class JarUiState(
         else (jarSaved / settings.targetAmount).coerceIn(0f, 1f)
 }
 
+/** 存钱罐 ViewModel:读取/保存存钱罐设置,并计算累计已存金额。 */
 class JarViewModel(app: App) : AndroidViewModel(app) {
     private val repo = app.repository
     private val settingsStore = app.settingsStore

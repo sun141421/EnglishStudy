@@ -15,8 +15,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+/** 周/月检测页阶段:加载 → 参数配置 → 检测 → 已完成 / 提交中。 */
 enum class TestPhase { LOADING, CONFIG, TEST, DONE, SUBMITTING }
 
+/** 检测页状态:阶段、抽题顺序、逐词倒计时及提交跳转事件。 */
 data class TestUiState(
     val phase: TestPhase = TestPhase.LOADING,
     val kind: String = Session.KIND_WEEKLY_TEST,
@@ -32,6 +34,7 @@ data class TestUiState(
     val finishedSessionId: Long? = null
 )
 
+/** 周/月检测 ViewModel:按计划级别抽题、逐词倒计时自测并提交结算。 */
 class TestViewModel(app: App, private val kind: String) : AndroidViewModel(app) {
     private val repo = app.repository
     private val settingsStore = app.settingsStore

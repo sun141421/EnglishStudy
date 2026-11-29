@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
+/** 应用入口:持有数据库、仓库、设置等全局单例,启动时在后台导入词库。 */
 class App : Application() {
 
     val database: AppDatabase by lazy { AppDatabase.build(this) }

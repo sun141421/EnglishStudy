@@ -13,6 +13,7 @@ import androidx.room.RoomDatabase
     version = 1,
     exportSchema = false
 )
+/** Room 数据库(6 张表):词库、单词进度、计划、会话、会话词条、请假记录。 */
 abstract class AppDatabase : RoomDatabase() {
     abstract fun wordDao(): WordDao
     abstract fun wordProgressDao(): WordProgressDao

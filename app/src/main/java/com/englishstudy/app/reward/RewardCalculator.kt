@@ -28,6 +28,7 @@ object RewardCalculator {
     const val WEEKLY_TEST_WORDS = 20
     const val MONTHLY_TEST_WORDS = 60
 
+    /** 单日奖励计算结果:完成奖、达标奖、满分奖,合计受单日封顶限制。 */
     data class DailyRewards(
         val completion: Float = 0f,
         val accuracy: Float = 0f,
@@ -76,6 +77,7 @@ object RewardCalculator {
         doneDays >= ATTENDANCE_DAYS || (doneDays >= ATTENDANCE_DAYS - 1 && leaveDays >= 1)
 
     /** 按 ISO 周(周一为一周开始)统计已完成天数与请假天数 */
+    /** ISO 周信息:周的唯一定位键,以及周一至周日的起止日期。 */
     data class WeekStat(val weekKey: String, val start: LocalDate, val end: LocalDate)
 
     private val weekFields = WeekFields.of(Locale.CHINA)

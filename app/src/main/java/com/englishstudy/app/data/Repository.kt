@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+/** 数据访问唯一入口:词库导入、每日会话构建、答题落库、奖励结算与历史统计,所有 ViewModel 只经它访问数据。 */
 class Repository(
     private val db: AppDatabase,
     private val context: Context

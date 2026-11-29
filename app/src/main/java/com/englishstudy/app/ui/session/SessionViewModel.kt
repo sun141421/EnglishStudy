@@ -15,10 +15,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+/** 每日学习页阶段:加载 → 学习 → 自测 → 今日已完成 / 提交中。 */
 enum class Phase { LOADING, STUDY, TEST, DONE_TODAY, SUBMITTING }
 
+/** 自测中单个词的状态:倒计时 → 时间到 → 对/错反馈。 */
 enum class WordState { COUNTING, TIME_UP, FEEDBACK_CORRECT, FEEDBACK_WRONG }
 
+/** 每日学习页的界面状态:阶段、计划/会话、学习与自测顺序、计时及提交跳转事件。 */
 data class SessionUiState(
     val phase: Phase = Phase.LOADING,
     val plan: Plan? = null,
@@ -37,6 +40,7 @@ data class SessionUiState(
     val finishedSessionId: Long? = null
 )
 
+/** 每日学习 ViewModel:构建/恢复当天会话,驱动学习与逐词自测、计时和提交结算。 */
 class SessionViewModel(app: App, private val planId: Long) : AndroidViewModel(app) {
     private val repo = app.repository
 

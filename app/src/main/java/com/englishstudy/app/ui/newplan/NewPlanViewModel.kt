@@ -7,6 +7,7 @@ import com.englishstudy.app.App
 import com.englishstudy.app.data.Plan
 import kotlinx.coroutines.launch
 
+/** 建计划 ViewModel:把表单参数保存为新的学习计划。 */
 class NewPlanViewModel(app: App) : AndroidViewModel(app) {
     private val repo = app.repository
 

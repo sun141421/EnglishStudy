@@ -14,6 +14,7 @@ import com.englishstudy.app.ui.result.ResultScreen
 import com.englishstudy.app.ui.session.SessionScreen
 import com.englishstudy.app.ui.test.TestScreen
 
+/** 导航路由常量与参数拼接,对应下方 NavHost 的各个目的地。 */
 object Routes {
     const val HOME = "home"
     const val NEW_PLAN = "newPlan"

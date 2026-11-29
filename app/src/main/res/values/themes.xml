@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.EnglishStudy" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- 冷启动预览窗口:品牌蓝底 + 图标,消除首帧前的白屏(pre-12 与 12+ 的窗口过渡都用它) -->
+        <item name="android:windowBackground">@drawable/splash_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>

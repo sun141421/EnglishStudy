@@ -1,7 +1,6 @@
 package com.englishstudy.app.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +21,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -60,9 +58,9 @@ fun HomeScreen(
         HomeViewModel(this[androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as App)
     }
 ) {
-    val cards by vm.cards.collectAsState()
-    val stats by vm.stats.collectAsState()
-    val seeded by vm.seeded.collectAsState()
+    val ui by vm.ui.collectAsState()
+    val cards = ui.cards
+    val stats = ui.stats
     var showPlanPicker by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { vm.refresh() }
@@ -78,12 +76,6 @@ fun HomeScreen(
             )
         }
     ) { padding ->
-        if (!seeded) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-            return@Scaffold
-        }
         Column(
             Modifier
                 .fillMaxSize()
@@ -103,9 +95,23 @@ fun HomeScreen(
                     Modifier.padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    StatItem("本周已学", "${stats.weekDoneDays} 天", "${stats.weekLeaveDays} 天请假")
-                    StatItem("满勤奖", if (stats.weekAttendanceAward > 0) "+¥${fmt(stats.weekAttendanceAward)}" else "未达成", "一周 5 天")
-                    StatItem("累计奖励", "¥${fmt(stats.cumulativeEarned)}", "存钱罐 ¥${fmt(stats.jarSaved)}")
+                    StatItem(
+                        "本周已学",
+                        stats?.let { "${it.weekDoneDays} 天" } ?: "—",
+                        stats?.let { "${it.weekLeaveDays} 天请假" } ?: " "
+                    )
+                    StatItem(
+                        "满勤奖",
+                        stats?.let {
+                            if (it.weekAttendanceAward > 0) "+¥${fmt(it.weekAttendanceAward)}" else "未达成"
+                        } ?: "—",
+                        "一周 5 天"
+                    )
+                    StatItem(
+                        "累计奖励",
+                        stats?.let { "¥${fmt(it.cumulativeEarned)}" } ?: "—",
+                        stats?.let { "存钱罐 ¥${fmt(it.jarSaved)}" } ?: " "
+                    )
                 }
             }
 
@@ -138,18 +144,10 @@ fun HomeScreen(
                 horizontal = true
             )
 
-            // 学习计划列表
-            if (cards.isNotEmpty()) {
-                HorizontalDivider()
-                Text("我的学习计划", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                cards.forEach { card ->
-                    PlanRow(
-                        card = card,
-                        onContinue = { onContinuePlan(card.plan.id) }
-                    )
-                }
-            } else {
-                Surface(
+            // 学习计划列表:null = 加载中,先显示占位空白,避免误报「还没有计划」
+            when {
+                cards == null -> Unit
+                cards.isEmpty() -> Surface(
                     Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant
@@ -160,16 +158,26 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                else -> {
+                    HorizontalDivider()
+                    Text("我的学习计划", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    cards.forEach { card ->
+                        PlanRow(
+                            card = card,
+                            onContinue = { onContinuePlan(card.plan.id) }
+                        )
+                    }
+                }
             }
             Spacer(Modifier.height(24.dp))
         }
     }
 
     if (showPlanPicker) {
-        if (cards.isEmpty()) {
-            onNewPlan()
-        } else {
-            AlertDialog(
+        when {
+            cards == null -> Unit // 数据未就绪,加载完成后自动处理
+            cards.isEmpty() -> onNewPlan()
+            else -> AlertDialog(
                 onDismissRequest = { showPlanPicker = false },
                 title = { Text("选择要学习的计划") },
                 text = {

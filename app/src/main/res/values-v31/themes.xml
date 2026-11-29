@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.EnglishStudy" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <!-- Android 12+ 系统启动画面:蓝底 + 应用图标,而非默认白屏 -->
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <!-- 启动画面为蓝底,状态栏用白色图标;enableEdgeToEdge() 之后恢复深色 -->
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

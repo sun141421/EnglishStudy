@@ -10,7 +10,8 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class Repository(
     private val db: AppDatabase,
@@ -25,11 +26,11 @@ class Repository(
     private val leaveDao = db.leaveDao()
 
     private val seeded = MutableStateFlow(false)
-    val seededFlow: StateFlow<Boolean> = seeded
+    private val seedMutex = Mutex()
 
-    /** 首次启动从 assets/words.json 导入词库(幂等) */
-    suspend fun seedIfNeeded() {
-        if (seeded.value) return
+    /** 首次启动从 assets/words.json 导入词库(幂等;App 与各 ViewModel 并发调用也只导入一次) */
+    suspend fun seedIfNeeded() = seedMutex.withLock {
+        if (seeded.value) return@withLock
         val count = wordDao.count()
         if (count == 0) {
             val json = context.assets.open("words.json")

@@ -31,17 +31,18 @@ data class HomeStats(
     val goalName: String = ""
 )
 
+/** null = 数据尚未加载,UI 用占位符而不是 0 / 「还没有计划」 */
+data class HomeUiState(
+    val cards: List<PlanCard>? = null,
+    val stats: HomeStats? = null
+)
+
 class HomeViewModel(app: App) : AndroidViewModel(app) {
     private val repo = app.repository
     private val settingsStore = app.settingsStore
 
-    private val _cards = MutableStateFlow<List<PlanCard>>(emptyList())
-    val cards: StateFlow<List<PlanCard>> = _cards.asStateFlow()
-
-    private val _stats = MutableStateFlow(HomeStats())
-    val stats: StateFlow<HomeStats> = _stats.asStateFlow()
-
-    val seeded: StateFlow<Boolean> = repo.seededFlow
+    private val _ui = MutableStateFlow(HomeUiState())
+    val ui: StateFlow<HomeUiState> = _ui.asStateFlow()
 
     init {
         refresh()
@@ -49,13 +50,12 @@ class HomeViewModel(app: App) : AndroidViewModel(app) {
 
     fun refresh() {
         viewModelScope.launch {
-            repo.seedIfNeeded()
+            // 词库导入由 App.onCreate 后台进行;首页计划/统计不依赖词库,不等它
             val plans = repo.activePlans().first()
-            val todayStr = repo.todayStr()
             val cards = plans.map { plan ->
                 PlanCard(plan, repo.todaySession(plan.id))
             }
-            _cards.value = cards
+            _ui.value = _ui.value.copy(cards = cards)
 
             val today = LocalDate.now()
             val week = RewardCalculator.weekRange(today)
@@ -72,13 +72,15 @@ class HomeViewModel(app: App) : AndroidViewModel(app) {
             )
             val earned = repo.cumulativeEarned()
             val jarSettings = settingsStore.flow.first()
-            _stats.value = HomeStats(
-                weekDoneDays = doneDates.size,
-                weekLeaveDays = leaveDates.size,
-                weekAttendanceAward = if (qualified) RewardCalculator.ATTENDANCE_AWARD else 0f,
-                cumulativeEarned = earned,
-                jarSaved = earned * jarSettings.jarRatio,
-                goalName = jarSettings.goalName
+            _ui.value = _ui.value.copy(
+                stats = HomeStats(
+                    weekDoneDays = doneDates.size,
+                    weekLeaveDays = leaveDates.size,
+                    weekAttendanceAward = if (qualified) RewardCalculator.ATTENDANCE_AWARD else 0f,
+                    cumulativeEarned = earned,
+                    jarSaved = earned * jarSettings.jarRatio,
+                    goalName = jarSettings.goalName
+                )
             )
         }
     }

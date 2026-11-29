@@ -27,7 +27,9 @@ data class TestUiState(
     val testIndex: Int = 0,
     val wordState: WordState = WordState.COUNTING,
     val wordLeftSec: Int = 5,
-    val wordTotalSec: Int = 5
+    val wordTotalSec: Int = 5,
+    /** 提交完成、待跳转结果页的会话 id(一次性事件,跳转后 consume 置空) */
+    val finishedSessionId: Long? = null
 )
 
 class TestViewModel(app: App, private val kind: String) : AndroidViewModel(app) {
@@ -166,7 +168,7 @@ class TestViewModel(app: App, private val kind: String) : AndroidViewModel(app) 
         }
     }
 
-    fun submit(onDone: (Long) -> Unit = {}) {
+    fun submit() {
         val s = _ui.value
         val session = s.session ?: return
         if (s.phase == TestPhase.SUBMITTING) return
@@ -174,8 +176,17 @@ class TestViewModel(app: App, private val kind: String) : AndroidViewModel(app) 
         _ui.value = s.copy(phase = TestPhase.SUBMITTING)
         viewModelScope.launch {
             val done = repo.submitSession(session.id)
-            onDone(done?.id ?: session.id)
+            _ui.value = _ui.value.copy(
+                phase = TestPhase.DONE,
+                session = done ?: session,
+                finishedSessionId = done?.id ?: session.id
+            )
         }
+    }
+
+    /** 结果页跳转已发生,清空一次性事件(避免从结果页返回时重复跳转) */
+    fun consumeFinishedSession() {
+        _ui.value = _ui.value.copy(finishedSessionId = null)
     }
 
     /** 组装 WordTestFlow 需要的 SessionUiState */

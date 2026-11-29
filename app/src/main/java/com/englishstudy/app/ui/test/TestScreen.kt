@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -54,6 +55,13 @@ fun TestScreen(
 ) {
     val ui by vm.ui.collectAsState()
     val title = if (kind == Session.KIND_WEEKLY_TEST) "周检测" else "月检测"
+
+    // 测完自动提交 / 手动提交完成 → 跳转结果页
+    LaunchedEffect(ui.finishedSessionId) {
+        val id = ui.finishedSessionId ?: return@LaunchedEffect
+        vm.consumeFinishedSession()
+        onResult(id)
+    }
 
     Scaffold(
         topBar = {
@@ -95,7 +103,7 @@ fun TestScreen(
                         ) {
                             Text("已全部完成,提交结果", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(16.dp))
-                            Button(onClick = { vm.submit(onResult) }) { Text("提交结果") }
+                            Button(onClick = { vm.submit() }) { Text("提交结果") }
                         }
                     } else {
                         WordTestFlow(

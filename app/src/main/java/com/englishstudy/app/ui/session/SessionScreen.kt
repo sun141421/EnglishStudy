@@ -35,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -63,6 +64,13 @@ fun SessionScreen(
     }
 ) {
     val ui by vm.ui.collectAsState()
+
+    // 提交完成(无论是测完自动提交还是时间到提交)→ 跳转结果页
+    LaunchedEffect(ui.finishedSessionId) {
+        val id = ui.finishedSessionId ?: return@LaunchedEffect
+        vm.consumeFinishedSession()
+        onResult(id)
+    }
 
     Scaffold(
         topBar = {
@@ -113,7 +121,7 @@ fun SessionScreen(
                 }
                 Phase.DONE_TODAY -> TodayDoneContent(ui, onBack)
                 Phase.STUDY -> StudyPhaseContent(ui, vm)
-                Phase.TEST -> TestPhaseContent(ui, vm, onResult)
+                Phase.TEST -> TestPhaseContent(ui, vm)
             }
         }
     }
@@ -133,7 +141,7 @@ fun SessionScreen(
                 )
             },
             confirmButton = {
-                Button(onClick = { vm.dismissTimeUpDialog(); vm.skipStudyAndSubmit(onResult) }) {
+                Button(onClick = { vm.dismissTimeUpDialog(); vm.skipStudyAndSubmit() }) {
                     Text("提交结果")
                 }
             },
@@ -252,8 +260,7 @@ private fun StudyCard(item: ItemView) {
 @Composable
 private fun TestPhaseContent(
     ui: SessionUiState,
-    vm: SessionViewModel,
-    onResult: (Long) -> Unit
+    vm: SessionViewModel
 ) {
     val item = ui.testOrder.getOrNull(ui.testIndex)
     if (item == null) {
@@ -264,7 +271,7 @@ private fun TestPhaseContent(
         ) {
             Text("全部词都测完啦", fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(16.dp))
-            Button(onClick = { vm.submit(onResult) }) { Text("提交并查看结果") }
+            Button(onClick = { vm.submit() }) { Text("提交并查看结果") }
         }
         return
     }

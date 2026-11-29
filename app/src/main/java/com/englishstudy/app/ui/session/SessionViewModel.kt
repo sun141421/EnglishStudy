@@ -32,7 +32,9 @@ data class SessionUiState(
     val overallLeftSec: Long = 0,
     val showTimeUpDialog: Boolean = false,
     val errorCount: Int = 0,
-    val newCount: Int = 0
+    val newCount: Int = 0,
+    /** 提交完成、待跳转结果页的会话 id(一次性事件,跳转后 consume 置空) */
+    val finishedSessionId: Long? = null
 )
 
 class SessionViewModel(app: App, private val planId: Long) : AndroidViewModel(app) {
@@ -194,27 +196,31 @@ class SessionViewModel(app: App, private val planId: Long) : AndroidViewModel(ap
         }
     }
 
-    /** 提交:结算奖励、更新进度;完成后回调 onResult(sessionId) */
-    fun submit(onDone: (Long) -> Unit = {}) {
+    /** 提交:结算奖励、更新进度;完成后由界面观察 [SessionUiState.finishedSessionId] 跳转结果页 */
+    fun submit() = finishSession()
+
+    fun skipStudyAndSubmit() = finishSession()
+
+    private fun finishSession() {
+        // 时间到也走这里:直接从当前阶段提交(测了几个算几个)
         val s = _ui.value
         val session = s.session ?: return
         if (s.phase == Phase.SUBMITTING) return
-        _ui.value = s.copy(phase = Phase.SUBMITTING)
+        tickEnabled = false
+        _ui.value = s.copy(phase = Phase.SUBMITTING, showTimeUpDialog = false)
         viewModelScope.launch {
             val done = repo.submitSession(session.id)
-            onDone(done?.id ?: session.id)
+            _ui.value = _ui.value.copy(
+                phase = Phase.DONE_TODAY,
+                session = done ?: session,
+                showTimeUpDialog = false,
+                finishedSessionId = done?.id ?: session.id
+            )
         }
     }
 
-    fun skipStudyAndSubmit(onDone: (Long) -> Unit = {}) {
-        // 时间到,直接从学习阶段提交(测了几个算几个)
-        val s = _ui.value
-        val session = s.session ?: return
-        if (s.phase == Phase.SUBMITTING) return
-        _ui.value = s.copy(phase = Phase.SUBMITTING)
-        viewModelScope.launch {
-            val done = repo.submitSession(session.id)
-            onDone(done?.id ?: session.id)
-        }
+    /** 结果页跳转已发生,清空一次性事件(避免从结果页返回时重复跳转) */
+    fun consumeFinishedSession() {
+        _ui.value = _ui.value.copy(finishedSessionId = null)
     }
 }

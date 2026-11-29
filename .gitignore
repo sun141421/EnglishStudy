@@ -1,0 +1,64 @@
+# -------------------------
+# Gradle
+# -------------------------
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
+
+# -------------------------
+# Android / Kotlin
+# -------------------------
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+app/release/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+output-metadata.json
+lint-results*.xml
+lint-results*.html
+lint-intermediates/
+
+# Local configuration (contains SDK path, machine-specific)
+local.properties
+
+# Signing / secrets
+*.jks
+*.keystore
+!debug.keystore
+keystore.properties
+signing.properties
+
+# ProGuard/R8
+proguard-mapping.txt
+mapping.txt
+seeds.txt
+usage.txt
+configuration.txt
+
+# -------------------------
+# IDE / Editors
+# -------------------------
+.idea/
+*.iml
+*.iws
+*.ipr
+*.hprof
+.vscode/
+!/.vscode/extensions.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# -------------------------
+# Claude Code
+# -------------------------
+.claude/settings.local.json
+.claude/*.local.json
+.claude/worktrees/
+CLAUDE.local.md

@@ -1,0 +1,89 @@
+package com.englishstudy.app.ui
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.englishstudy.app.ui.history.HistoryScreen
+import com.englishstudy.app.ui.home.HomeScreen
+import com.englishstudy.app.ui.jar.JarScreen
+import com.englishstudy.app.ui.newplan.NewPlanScreen
+import com.englishstudy.app.ui.result.ResultScreen
+import com.englishstudy.app.ui.session.SessionScreen
+import com.englishstudy.app.ui.test.TestScreen
+
+object Routes {
+    const val HOME = "home"
+    const val NEW_PLAN = "newPlan"
+    const val SESSION = "session/{planId}"
+    const val RESULT = "result/{sessionId}"
+    const val HISTORY = "history"
+    const val TEST = "test/{kind}"
+    const val JAR = "jar"
+
+    fun session(planId: Long) = "session/$planId"
+    fun result(sessionId: Long) = "result/$sessionId"
+    fun test(kind: String) = "test/$kind"
+}
+
+@Composable
+fun AppNav() {
+    val nav = rememberNavController()
+    NavHost(navController = nav, startDestination = Routes.HOME) {
+        composable(Routes.HOME) {
+            HomeScreen(
+                onNewPlan = { nav.navigate(Routes.NEW_PLAN) },
+                onContinuePlan = { nav.navigate(Routes.session(it)) },
+                onHistory = { nav.navigate(Routes.HISTORY) }
+            )
+        }
+        composable(Routes.NEW_PLAN) {
+            NewPlanScreen(onDone = { nav.popBackStack() })
+        }
+        composable(
+            Routes.SESSION,
+            arguments = listOf(navArgument("planId") { type = NavType.LongType })
+        ) { entry ->
+            SessionScreen(
+                planId = entry.arguments!!.getLong("planId"),
+                onResult = { nav.navigate(Routes.result(it)) },
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(
+            Routes.RESULT,
+            arguments = listOf(navArgument("sessionId") { type = NavType.LongType })
+        ) { entry ->
+            ResultScreen(
+                sessionId = entry.arguments!!.getLong("sessionId"),
+                onDone = {
+                    nav.popBackStack(Routes.HOME, inclusive = false)
+                }
+            )
+        }
+        composable(Routes.HISTORY) {
+            HistoryScreen(
+                onBack = { nav.popBackStack() },
+                onWeeklyTest = { nav.navigate(Routes.test("WEEKLY_TEST")) },
+                onMonthlyTest = { nav.navigate(Routes.test("MONTHLY_TEST")) },
+                onJar = { nav.navigate(Routes.JAR) },
+                onOpenResult = { nav.navigate(Routes.result(it)) }
+            )
+        }
+        composable(
+            Routes.TEST,
+            arguments = listOf(navArgument("kind") { type = NavType.StringType })
+        ) { entry ->
+            TestScreen(
+                kind = entry.arguments!!.getString("kind") ?: "WEEKLY_TEST",
+                onResult = { nav.navigate(Routes.result(it)) },
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(Routes.JAR) {
+            JarScreen(onBack = { nav.popBackStack() })
+        }
+    }
+}

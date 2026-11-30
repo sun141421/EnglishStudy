@@ -10,6 +10,7 @@ import com.englishstudy.app.ui.history.HistoryScreen
 import com.englishstudy.app.ui.home.HomeScreen
 import com.englishstudy.app.ui.jar.JarScreen
 import com.englishstudy.app.ui.newplan.NewPlanScreen
+import com.englishstudy.app.ui.plan.PlanDetailScreen
 import com.englishstudy.app.ui.result.ResultScreen
 import com.englishstudy.app.ui.session.SessionScreen
 import com.englishstudy.app.ui.test.TestScreen
@@ -18,12 +19,14 @@ import com.englishstudy.app.ui.test.TestScreen
 object Routes {
     const val HOME = "home"
     const val NEW_PLAN = "newPlan"
+    const val PLAN = "plan/{planId}"
     const val SESSION = "session/{planId}"
     const val RESULT = "result/{sessionId}"
     const val HISTORY = "history"
     const val TEST = "test/{kind}"
     const val JAR = "jar"
 
+    fun plan(planId: Long) = "plan/$planId"
     fun session(planId: Long) = "session/$planId"
     fun result(sessionId: Long) = "result/$sessionId"
     fun test(kind: String) = "test/$kind"
@@ -37,11 +40,25 @@ fun AppNav() {
             HomeScreen(
                 onNewPlan = { nav.navigate(Routes.NEW_PLAN) },
                 onContinuePlan = { nav.navigate(Routes.session(it)) },
-                onHistory = { nav.navigate(Routes.HISTORY) }
+                onOpenResult = { nav.navigate(Routes.result(it)) },
+                onHistory = { nav.navigate(Routes.HISTORY) },
+                onOpenPlan = { nav.navigate(Routes.plan(it)) }
             )
         }
         composable(Routes.NEW_PLAN) {
             NewPlanScreen(onDone = { nav.popBackStack() })
+        }
+        composable(
+            Routes.PLAN,
+            arguments = listOf(navArgument("planId") { type = NavType.LongType })
+        ) { entry ->
+            val planId = entry.arguments!!.getLong("planId")
+            PlanDetailScreen(
+                planId = planId,
+                onBack = { nav.popBackStack() },
+                onContinue = { nav.navigate(Routes.session(planId)) },
+                onOpenResult = { nav.navigate(Routes.result(it)) }
+            )
         }
         composable(
             Routes.SESSION,
@@ -60,7 +77,12 @@ fun AppNav() {
             ResultScreen(
                 sessionId = entry.arguments!!.getLong("sessionId"),
                 onDone = {
-                    nav.popBackStack(Routes.HOME, inclusive = false)
+                    // 从哪来就回哪去:历史页/计划详情返回原页,学习/检测流程结束后回首页
+                    when (nav.previousBackStackEntry?.destination?.route) {
+                        Routes.HISTORY -> nav.popBackStack(Routes.HISTORY, inclusive = false)
+                        Routes.PLAN -> nav.popBackStack(Routes.PLAN, inclusive = false)
+                        else -> nav.popBackStack(Routes.HOME, inclusive = false)
+                    }
                 }
             )
         }

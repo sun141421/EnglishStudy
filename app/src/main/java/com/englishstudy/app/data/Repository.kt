@@ -275,6 +275,15 @@ class Repository(
 
     suspend fun doneSessions(): List<Session> = sessionDao.doneSessions()
 
+    suspend fun doneSessionsOfPlan(planId: Long): List<Session> = sessionDao.doneOfPlan(planId)
+
+    /** 最近一次使用过的计划 id(用于首页「上次学习」标注) */
+    suspend fun lastUsedPlanId(): Long? = sessionDao.lastUsedPlanId()
+
+    suspend fun learnedWordsOfPlan(planId: Long): Int = itemDao.learnedWordsOfPlan(planId)
+
+    suspend fun masteredWordsOfPlan(planId: Long): Int = itemDao.masteredWordsOfPlan(planId)
+
     suspend fun doneBetween(start: LocalDate, end: LocalDate): List<Session> =
         sessionDao.doneBetween(formatDate(start), formatDate(end))
 

@@ -95,6 +95,15 @@ interface SessionDao {
     @Query("SELECT * FROM sessions WHERE status = 'DONE' ORDER BY date DESC, startedAt DESC")
     suspend fun doneSessions(): List<Session>
 
+    @Query(
+        "SELECT * FROM sessions WHERE planId = :planId AND status = 'DONE' " +
+            "ORDER BY date DESC, startedAt DESC"
+    )
+    suspend fun doneOfPlan(planId: Long): List<Session>
+
+    @Query("SELECT planId FROM sessions WHERE planId IS NOT NULL ORDER BY startedAt DESC LIMIT 1")
+    suspend fun lastUsedPlanId(): Long?
+
     @Query("SELECT * FROM sessions WHERE status = 'DONE' AND date BETWEEN :start AND :end ORDER BY date")
     suspend fun doneBetween(start: String, end: String): List<Session>
 
@@ -134,6 +143,22 @@ interface SessionItemDao {
             "WHERE si.sessionId = :sessionId ORDER BY si.orderIndex"
     )
     fun itemViewsFlow(sessionId: Long): Flow<List<ItemView>>
+
+    /** 该计划会话里出现过的词数(去重) */
+    @Query(
+        "SELECT COUNT(DISTINCT si.wordId) FROM session_items si " +
+            "JOIN sessions s ON s.id = si.sessionId WHERE s.planId = :planId"
+    )
+    suspend fun learnedWordsOfPlan(planId: Long): Int
+
+    /** 该计划会话里出现过的词中已掌握(连续答对 2 次)的词数 */
+    @Query(
+        "SELECT COUNT(DISTINCT si.wordId) FROM session_items si " +
+            "JOIN sessions s ON s.id = si.sessionId " +
+            "JOIN word_progress wp ON wp.wordId = si.wordId " +
+            "WHERE s.planId = :planId AND wp.status = 'MASTERED'"
+    )
+    suspend fun masteredWordsOfPlan(planId: Long): Int
 }
 
 @Dao

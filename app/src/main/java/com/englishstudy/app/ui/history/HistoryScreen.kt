@@ -36,6 +36,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +69,9 @@ fun HistoryScreen(
 ) {
     val ui by vm.ui.collectAsState()
     var showLeaveDialog by remember { mutableStateOf(false) }
+
+    // 从结果页返回(家长调整过奖励)时刷新统计
+    LaunchedEffect(Unit) { vm.refresh() }
 
     Scaffold(
         topBar = {

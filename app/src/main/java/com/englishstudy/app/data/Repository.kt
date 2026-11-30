@@ -60,6 +60,12 @@ class Repository(
 
     suspend fun deletePlan(plan: Plan) = planDao.update(plan.copy(active = false))
 
+    /** 重命名计划(仅改标题,级别/词量等配置与历史记录不变) */
+    suspend fun renamePlan(planId: Long, name: String) {
+        val plan = planDao.byId(planId) ?: return
+        planDao.update(plan.copy(name = name))
+    }
+
     // ---------- 每日学习 ----------
 
     fun today(): LocalDate = LocalDate.now()

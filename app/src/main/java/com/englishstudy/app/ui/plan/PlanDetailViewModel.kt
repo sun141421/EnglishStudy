@@ -112,4 +112,22 @@ class PlanDetailViewModel(app: App, private val planId: Long) : AndroidViewModel
             )
         }
     }
+
+    /** 重命名当前计划,成功后刷新页面标题 */
+    fun rename(newName: String) {
+        val trimmed = newName.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            repo.renamePlan(planId, trimmed)
+            refresh()
+        }
+    }
+
+    /** 删除当前计划(软删除,历史学习记录保留),完成后回调(用于返回上一页) */
+    fun delete(onDeleted: () -> Unit) {
+        viewModelScope.launch {
+            repo.getPlan(planId)?.let { repo.deletePlan(it) }
+            onDeleted()
+        }
+    }
 }

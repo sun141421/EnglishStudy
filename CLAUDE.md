@@ -35,10 +35,10 @@ adb -s caaf1a70 shell am start -n com.englishstudy.app/.MainActivity
 - **data/** — Room:`Entities.kt`(6 张表)、`Daos.kt`、`AppDatabase.kt`、`Repository.kt`(唯一业务入口,所有 ViewModel 只经它访问数据)。词库 1015 条首次启动从 `assets/words.json` 幂等导入(`seedIfNeeded`,数据源是 `docs/小学英语核心单词短语表.xlsx`)
 - **reward/RewardCalculator.kt** — 奖惩规则唯一实现,纯函数,所有奖励结算必须走这里(不要在各处散写金额/阈值)
 - **settings/SettingsStore.kt** — DataStore:存钱罐目标/比例、检测倒计时
-- **ui/** — 每屏一个包:`home`(三大功能入口+计划卡片)、`newplan`(建计划表单)、`session`(每日学习:学习阶段→逐词倒计时自测,`WordTestFlow` 是共享自测组件)、`test`(周/月检测,复用 `WordTestFlow`)、`result`(结算页)、`history`(每日记录/周月小结/请假)、`jar`(存钱罐)
+- **ui/** — 每屏一个包:`home`(计划列表,第一页)、`plan`(计划详情:统计/历史,右上角菜单重命名与软删除)、`newplan`(建计划表单)、`session`(每日学习:学习阶段→逐词倒计时自测,`WordTestFlow` 是共享自测组件)、`test`(周/月检测,复用 `WordTestFlow`)、`result`(结算页)、`history`(每日记录/周月小结/请假)、`jar`(存钱罐)
 - 导航:`ui/AppNav.kt`,路由集中在 `Routes` 对象
 
-ViewModel 模式:继承 `AndroidViewModel(app)`,构造参数 `app` **没有 val**,成员函数里要用必须像 `private val repo = app.repository` 这样在属性初始化时捕获;Compose 侧用 `viewModel { XxxViewModel(this[APPLICATION_KEY] as App) }` 创建(会话/结果/检测用 `key = "session_$planId"` 之类按参数区分)。
+ViewModel 模式:继承 `AndroidViewModel(app)`,构造参数 `app` **没有 val**,成员函数里要用必须像 `private val repo = app.repository` 这样在属性初始化时捕获;Compose 侧用 `viewModel { XxxViewModel(this[APPLICATION_KEY] as App) }` 创建(会话/计划详情/结果/检测按参数搭配 `key = "session_$planId"`、`key = "plan_$planId"`、`key = "result_$sessionId"`、`key = "test_$kind"` 区分)。
 
 ## 核心业务逻辑
 
@@ -55,7 +55,7 @@ ViewModel 模式:继承 `AndroidViewModel(app)`,构造参数 `app` **没有 val*
 - 存钱罐:累计实得 × 比例(默认 50%)自动攒,含满勤奖动态部分
 
 ### 规则文档
-`docs/` 下 4 个文档是规则的源头(xlsx 词表、docx 奖惩规则、xlsx 打卡表、docx 手册),App 行为与它们不一致时以 App 内实现+README.md 的规则表为准(已在规则上做了 30% 底线和小样本达标两处家庭约定扩展)。
+`docs/` 下的 4 个规则源文档(xlsx 词表、docx 奖惩规则、xlsx 打卡表、docx 手册)是规则源头,App 行为与它们不一致时以 App 内实现+README.md 的规则表为准(已在规则上做了 30% 底线和小样本达标两处家庭约定扩展);`docs/项目结构详图.md` 维护包/类结构与页面导航图,加包/改导航时同步更新。
 
 ## 常见改动指南
 
